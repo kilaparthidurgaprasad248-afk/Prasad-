@@ -1,0 +1,99 @@
+import json
+import os
+
+class MovieManager:
+    def __init__(self, filename="movies.json"):
+        self.filename = filename
+        self.movies = self.load_movies()
+
+    def load_movies(self):
+        """Loads movies from a JSON file."""
+        if os.path.exists(self.filename):
+            with open(self.filename, 'r') as file:
+                return json.load(file)
+        return []
+
+    def save_movies(self):
+        """Saves movies to a JSON file."""
+        with open(self.filename, 'w') as file:
+            json.dump(self.movies, file, indent=4)
+
+    def add_movie(self, title, director, year, genre):
+        movie = {
+            "title": title,
+            "director": director,
+            "year": int(year),
+            "genre": genre
+        }
+        self.movies.append(movie)
+        self.save_movies()
+        print(f"Success: '{title}' added to the library.")
+
+    def view_movies(self):
+        if not self.movies:
+            print("Your movie collection is empty.")
+        else:
+            print("\n--- YOUR MOVIE LIST ---")
+            for index, movie in enumerate(self.movies, start=1):
+                print(f"{index}. {movie['title']} ({movie['year']}) | Director: {movie['director']} | Genre: {movie['genre']}")
+
+    def update_movie(self, title, new_director, new_year, new_genre):
+        for movie in self.movies:
+            if movie['title'].lower() == title.lower():
+                movie['director'] = new_director
+                movie['year'] = int(new_year)
+                movie['genre'] = new_genre
+                self.save_movies()
+                print(f"Success: '{title}' updated.")
+                return
+        print(f"Error: '{title}' not found.")
+
+    def delete_movie(self, title):
+        for movie in self.movies:
+            if movie['title'].lower() == title.lower():
+                self.movies.remove(movie)
+                self.save_movies()
+                print(f"Success: '{title}' removed.")
+                return
+        print(f"Error: '{title}' not found.")
+
+# --- INTERACTIVE CLI ---
+def main():
+    manager = MovieManager()
+    
+    while True:
+        print("\n=== MOVIE MANAGEMENT SYSTEM ===")
+        print("1. View Movies")
+        print("2. Add Movie")
+        print("3. Update Movie")
+        print("4. Delete Movie")
+        print("5. Exit")
+        
+        choice = input("Choose an option (1-5): ")
+        
+        if choice == '1':
+            manager.view_movies()
+        elif choice == '2':
+            title = input("Title: ")
+            dir_name = input("Director: ")
+            year = input("Year: ")
+            genre = input("Genre: ")
+            manager.add_movie(title, dir_name, year, genre)
+        elif choice == '3':
+            title = input("Enter the title of the movie to update: ")
+            dir_name = input("New Director: ")
+            year = input("New Year: ")
+            genre = input("New Genre: ")
+            manager.update_movie(title, dir_name, year, genre)
+        elif choice == '4':
+            title = input("Enter the title of the movie to delete: ")
+            manager.delete_movie(title)
+        elif choice == '5':
+            print("Exiting Movie Management System. Goodbye!")
+            break
+        else:
+            print("Invalid option. Please choose between 1 and 5.")
+
+if __name__ == "__main__":
+    main()
+    >
